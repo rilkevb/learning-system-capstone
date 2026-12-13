@@ -1,0 +1,14 @@
+# Full public datasets stay out of git
+data/raw/
+*.csv.gz
+*.parquet
+
+# Python / notebooks
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# OS
+.DS_Store
