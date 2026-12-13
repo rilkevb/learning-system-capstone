@@ -4,32 +4,35 @@ An AI-supported learning system.  A local, schema-based system that models what 
 
 Springboard UCSD Machine Learning Engineering Bootcamp, capstone project.
 
-## Repo contents
-
-| Path | What it holds |
-|---|---|
-| `data/vault/` | Data exported from my own Obsidian learning vault (CSVs) |
-| `data/samples/` | Samples of the two public datasets (full sets linked below) |
-| `collect/export_vault.py` | Parses the vault into CSVs (read-only: never changes the vault) |
-| `collect/download_public.py` | Downloads the public datasets and writes the samples |
-| `notebooks/` | First exploration of each dataset |
-
 ## Datasets
 
-1. **Duolingo spaced repetition data** (public).  ~13M learning traces released with Settles & Meeder (2016), *A Trainable Spaced Repetition Model for Language Learning*.
-   - https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/N8XJME
-   - https://github.com/duolingo/halflife-regression
-2. **Anki review logs** (public).  Review histories from 10,000 Anki users.
-   - https://huggingface.co/datasets/open-spaced-repetition/anki-revlogs-10k
-3. **My learning vault** (own data, collected with code).  Notes (concept nodes), links (edges), flashcard reviews and quiz answers.
+All three are public spaced-repetition datasets.  None are copied into this repo; each is linked where it is published.
+
+### 1. Duolingo spaced repetition data
+
+~13 million learning traces from Duolingo users: who practiced which word, when, time since last practice, and how often they recalled it correctly.  Released with Settles & Meeder (2016) for half-life regression.  Used to train and test recall prediction.
+
+- Data (Harvard Dataverse, 361 MB gzipped CSV): https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/N8XJME
+- Code and format notes: https://github.com/duolingo/halflife-regression
+
+### 2. Anki review logs (`anki-revlogs-10k`)
+
+Review histories from 10,000 Anki users: card, timestamp, rating, and time between reviews.  Closest match to flashcard reviews in my own system, and big enough (well over 1M reviews) to scale the model.
+
+- Data (Hugging Face): https://huggingface.co/datasets/open-spaced-repetition/anki-revlogs-10k
+
+### 3. MaiMemo student memory logs
+
+Memory behaviour logs from MaiMemo, a vocabulary-learning app: learner, word, review history (intervals and recall results) and the recall outcome of the next review.  Released with Ye et al. (2022), *A Stochastic Shortest Path Algorithm for Optimizing Spaced Repetition Scheduling*.  A third, independent source to check that the recall model generalizes beyond one app.
+
+- Data (Hugging Face): https://huggingface.co/datasets/Maimemo/student-memory-logs
+- Replication data (Harvard Dataverse): https://doi.org/10.7910/DVN/VAGUL0
 
 ## How they fit together
 
-The public datasets train the recall model.  My vault supplies the concept graph and my own reviews, so the model can score mastery per concept and pick what to review next.
+All three record the same thing: an item, a learner's review history, and whether they recalled it.  Together they train and test the recall model that scores mastery per concept and picks what to review next.
 
-## Reproduce
+## Repo contents
 
-```bash
-python collect/download_public.py          # public datasets -> data/raw/ (ignored) + data/samples/
-python collect/export_vault.py /path/to/vault  # vault -> data/vault/*.csv
-```
+- `README.md` – project summary and dataset links
+- `notebooks/` – exploration of each dataset (to come)
