@@ -2,7 +2,7 @@
 
 An AI-supported learning system.  A local, schema-based system that models what I understand as a graph of concepts and uses classic ML to score mastery per concept and pick what to review.
 
-Springboard UCSD Machine Learning Engineering Bootcamp, capstone project.
+UCSD Machine Learning Engineering Bootcamp, capstone project.
 
 ## Datasets
 
