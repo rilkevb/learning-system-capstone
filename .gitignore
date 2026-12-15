@@ -1,5 +1,6 @@
 # Full public datasets stay out of git
 data/raw/
+notebooks/data/
 *.csv.gz
 *.parquet
 
