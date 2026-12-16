@@ -1,0 +1,17 @@
+{
+  "Gradient boosting": {
+    "l2_regularization": 2.1368,
+    "learning_rate": 0.0355,
+    "max_features": 0.5909,
+    "max_leaf_nodes": 28,
+    "min_samples_leaf": 180
+  },
+  "Logistic regression": {
+    "C": 0.0746
+  },
+  "Random forest": {
+    "max_depth": 12,
+    "max_features": 0.5121,
+    "min_samples_leaf": 219
+  }
+}

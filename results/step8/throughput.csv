@@ -1,0 +1,5 @@
+stage,rows per second,1 billion rows,"36 billion rows (a year, 1M learners)"
+ingest (stream raw -> Parquet),605340.5101670243,0.5 h,16.5 h
+clean + features (DuckDB),1008506.3111298482,0.3 h,9.9 h
+"train (boosting, 4M-row sample)",94323.0483378314,same: fixed sample,same: fixed sample
+"score (stream, batches)",227677.6647073597,1.2 h,43.9 h
