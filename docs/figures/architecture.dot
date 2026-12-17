@@ -1,0 +1,54 @@
+digraph G {
+  rankdir=TB; newrank=true; compound=true;
+  fontname="Helvetica"; node [fontname="Helvetica", fontsize=11, shape=box, style="rounded,filled", fillcolor="#ffffff", color="#555555"];
+  edge [fontname="Helvetica", fontsize=9, color="#555555"];
+  label="Recall model deployment architecture (chosen: local Docker, because the data is sensitive)"; labelloc=t; fontsize=15;
+
+  subgraph cluster_src { label="Public data sources (linked, never copied to git)"; style="rounded,filled"; fillcolor="#f2f2f2"; color="#999999";
+    duo [label="Duolingo traces\nHarvard Dataverse\n12.9M rows"];
+    mm  [label="MaiMemo logs\nHarvard Dataverse\n226M rows"];
+  }
+  subgraph cluster_ci { label="GitHub"; style="rounded,filled"; fillcolor="#f2f2f2"; color="#999999";
+    ci  [label="Actions CI\ntests, feature parity,\nAPI contract, image build"];
+    ghcr[label="Container registry\nrecall-api image", shape=cylinder];
+  }
+
+  subgraph cluster_laptop { label="My laptop: Docker (docker compose). Sensitive review data never leaves it"; style="rounded,filled"; fillcolor="#e9f6ec"; color="#3f9a5a";
+    subgraph cluster_train { label="train container (monthly or on trigger)"; style="rounded,filled"; fillcolor="#e8f0fb"; color="#4a78c2";
+      ingest [label="1 Ingest\nstream + chunk\nscale_pipeline.py"];
+      lake   [label="data/\nraw + features Parquet\ndated snapshots", shape=cylinder, fillcolor="#dbe7f7"];
+      feat   [label="2 Clean + features\nDuckDB SQL\n+ shared features.py"];
+      train  [label="3 Train challenger\nHistGradientBoosting\n4M-row sample"];
+      gate   [label="4 Evaluation gate\nrecent held-out learners\nlog loss + calibration", shape=diamond, fillcolor="#fff4d6", color="#c29a2a"];
+    }
+    reg    [label="models/ registry\nversioned folders + 'current' link\nmodel.joblib, item_lookup,\nmodel_card, demo examples", shape=cylinder, fillcolor="#dbe7f7"];
+    subgraph cluster_api { label="recall-api container (localhost:8000)"; style="rounded,filled"; fillcolor="#ffffff"; color="#3f9a5a";
+      api [label="FastAPI\n/ web UI   /docs Swagger\n/health  /predict  /reviews"];
+    }
+    users  [label="Browser, demo notebook,\nPostman, curl"];
+    replay [label="Replay script\npublic test learners"];
+    vault  [label="Obsidian vault\nflashcards, review results,\nconcept graph", shape=cylinder, fillcolor="#d6efdc"];
+    batch  [label="Nightly batch\nrecall score <vault>"];
+    maps   [label="Mastery per concept\nlearning maps", shape=note];
+    logs   [label="logs/ JSON lines\n(90 days)", shape=cylinder, fillcolor="#d6efdc"];
+    outc   [label="outcomes.duckdb", shape=cylinder, fillcolor="#d6efdc"];
+    mon    [label="Monitor job (daily)\nhealth, drift (PSI),\nlive log loss vs outcomes"];
+    report [label="Daily report\ninto the vault", shape=note];
+  }
+
+  cloud [label="Optional public demo (only if Step 12 needs it)\nsame image on serverless\npublic-data model only", style="rounded,dashed", color="#999999", fontcolor="#777777"];
+
+  duo -> ingest [label="HTTPS stream"]; mm -> ingest;
+  ingest -> lake; lake -> feat; feat -> lake; lake -> train;
+  train -> gate; gate -> reg [label="pass: new version\n(shadow 1 week, then switch)"];
+  gate -> train [label="fail: keep champion", style=dashed];
+  ci -> ghcr [label="tagged image"]; ghcr -> api [label="docker pull"];
+  reg -> api [label="mounted read-only"];
+  users -> api [label="HTTP JSON / web form"];
+  replay -> api [label="/predict then /reviews"];
+  vault -> batch; batch -> api; batch -> maps;
+  api -> logs; api -> outc; vault -> outc [label="my real outcomes", style=dotted];
+  logs -> mon; outc -> mon; mon -> report;
+  mon -> train [label="retrain trigger", style=dashed, color="#c23a3a", fontcolor="#c23a3a"];
+  ghcr -> cloud [style=dashed, color="#999999"];
+}

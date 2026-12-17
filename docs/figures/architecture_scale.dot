@@ -1,0 +1,24 @@
+digraph G {
+  rankdir=LR; fontname="Helvetica"; label="Scenario C: 1M learners, ~100M reviews a day"; labelloc=t; fontsize=14;
+  node [fontname="Helvetica", fontsize=10, shape=box, style="rounded,filled", fillcolor="#ffffff", color="#555555"];
+  edge [fontname="Helvetica", fontsize=9, color="#555555"];
+  apps [label="Learner apps\n(plugin / web / mobile)"];
+  lb   [label="Load balancer\n2+ zones"];
+  subgraph cluster_k { label="Kubernetes / ECS, autoscaled"; style="rounded,filled"; fillcolor="#e8f0fb"; color="#4a78c2";
+    api [label="recall-api pods\nmin 3, HPA on CPU + p95"];
+    ing [label="review-event writer"];
+  }
+  redis [label="Online feature store\n(Redis): per learner-item\nstate, item lookups", shape=cylinder, fillcolor="#dbe7f7"];
+  q     [label="Event stream\n(Kafka / Kinesis)\nreview results", shape=cds, fillcolor="#fff4d6"];
+  lake  [label="Data lake (S3 Parquet)\npartitioned by day", shape=cylinder, fillcolor="#dbe7f7"];
+  spark [label="Nightly Spark SQL\nsame cleaning SQL\nfeature rebuild + batch score"];
+  trainj[label="Training job\n+ evaluation gate"];
+  reg   [label="Model registry\n(versioned, immutable)", shape=cylinder, fillcolor="#dbe7f7"];
+  obs   [label="Prometheus + Grafana\nlogs, drift, live log loss\nalerts on-call"];
+  apps -> lb [label="POST /predict\n(ids only)"]; lb -> api;
+  api -> redis [label="read state < 5 ms"];
+  apps -> ing [label="review result"]; ing -> q;
+  q -> redis [label="update state"]; q -> lake [label="hourly files"];
+  lake -> spark; spark -> trainj; trainj -> reg [label="pass"]; reg -> api [label="rolling update / canary 5%"];
+  api -> obs; q -> obs [style=dashed];
+}
