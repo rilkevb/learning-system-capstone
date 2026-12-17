@@ -8,7 +8,7 @@ Deploying is not training.  The model is the small part.  The plan below covers 
 
 ## Why local: the data is sensitive
 
-**Local deployment is preferred because of the sensitive nature of the data.**  To score anything, the model needs a learner's full review history: what they know and don't know, what they get wrong, how often they forget, and timestamps that show when and how much they study.  In my own system it also touches my personal notes and concept graph.  That is personal learning data.  Sending it to a cloud API means it leaves my machine, sits in someone else's logs and storage, and needs access control, encryption and retention rules to stay safe.  Running locally avoids all of that: the data never leaves the laptop.  $0 cost is a bonus, not the main reason.
+**Local deployment is preferred because of the sensitive nature of the data.**  To score anything, the model needs a learner's full review history: what they know and don't know, what they get wrong, how often they forget, and timestamps that show when and how much they study.  In my own system it also touches my personal notes and concept graph.  That is personal learning data.  Sending it to a cloud API means it leaves my machine, sits in someone else's logs and storage, and needs access control, encryption and retention rules to stay safe.  Running locally avoids all of that: the data never leaves the laptop.  $0 cost is a bonus.
 
 The cloud only ever sees the public datasets and the model trained on them.
 
